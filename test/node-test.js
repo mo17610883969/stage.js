@@ -129,6 +129,53 @@ it("insertPrev", function () {
   expect(foo.last()).be(bar);
 });
 
+it("insert invalidates parent layout", function () {
+  // The row/column layout ticker only re-aligns children when the parent's
+  // _ts_children changes. append/prepend/remove bump it, and so must
+  // insertBefore/insertAfter (and insertPrev/insertNext) — otherwise a child
+  // inserted into a laid-out parent never gets aligned.
+  let now = 0;
+  function tick(component) {
+    now++;
+    component._tick(0, now, now - 1);
+  }
+
+  // insertAfter (also covers instance insertNext)
+  {
+    let parent = Stage.component().row(0.25);
+    let a = Stage.component().size(10, 5);
+    let b = Stage.component().size(20, 8);
+
+    parent.append(a);
+    tick(parent);
+    expect(a.pin("alignY")).be(0.25);
+
+    let ts = parent._ts_children;
+    b.insertAfter(a);
+    expect(parent._ts_children).not.be(ts);
+
+    tick(parent);
+    expect(b.pin("alignY")).be(0.25);
+  }
+
+  // insertBefore (also covers instance insertPrev)
+  {
+    let parent = Stage.component().row(0.75);
+    let a = Stage.component().size(10, 5);
+    let b = Stage.component().size(20, 8);
+
+    parent.append(a);
+    tick(parent);
+
+    let ts = parent._ts_children;
+    b.insertBefore(a);
+    expect(parent._ts_children).not.be(ts);
+
+    tick(parent);
+    expect(b.pin("alignY")).be(0.75);
+  }
+});
+
 it("visit", function () {
   let component = memo(function (id) {
     return Stage.component().label(id);

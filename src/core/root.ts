@@ -60,6 +60,9 @@ export class Root extends Component {
   dom: HTMLCanvasElement | null = null;
   context: CanvasRenderingContext2D | null = null;
 
+  /** @internal Whether the canvas element was auto-created by mount and should be removed on unmount. */
+  _ownsCanvas = false;
+
   /** @internal */ clientWidth = -1;
   /** @internal */ clientHeight = -1;
   /** @internal */ pixelRatio = 1;
@@ -107,6 +110,7 @@ export class Root extends Component {
         );
       }
       DEFAULT_CANVAS_MOUNTED = true;
+      this._ownsCanvas = true;
 
       console.debug && console.debug("Creating canvas element...");
       this.canvas = document.createElement("canvas");
@@ -310,6 +314,25 @@ export class Root extends Component {
     }
 
     this.pointer?.unmount();
+
+    const canvas = this.canvas;
+    if (canvas) {
+      // clear the marker set during mount so this canvas can be mounted again
+      delete canvas["__STAGE_MOUNTED"];
+
+      if (this._ownsCanvas) {
+        // canvas was auto-created by mount, remove it from the DOM to avoid residue
+        canvas.parentNode?.removeChild(canvas);
+        DEFAULT_CANVAS_MOUNTED = false;
+        this._ownsCanvas = false;
+      }
+    }
+
+    // drop references so a subsequent mount re-resolves the canvas from scratch
+    this.canvas = null;
+    this.dom = null;
+    this.context = null;
+
     return this;
   }
 

@@ -175,3 +175,97 @@ it("visit", function () {
   expect(visitor.start.alwaysCalledWithMatch(sinon.match.object, data)).ok();
   expect(visitor.start.alwaysCalledOn(visitor)).ok();
 });
+
+it("insertBefore updates parent._ts_children", function () {
+  let parent = Stage.component();
+  let child1 = Stage.component();
+  let child2 = Stage.component();
+
+  parent.append(child1);
+  let tsBefore = parent._ts_children;
+
+  child2.insertBefore(child1);
+
+  expect(parent._ts_children).not.be(tsBefore);
+});
+
+it("insertAfter updates parent._ts_children", function () {
+  let parent = Stage.component();
+  let child1 = Stage.component();
+  let child2 = Stage.component();
+
+  parent.append(child1);
+  let tsBefore = parent._ts_children;
+
+  child2.insertAfter(child1);
+
+  expect(parent._ts_children).not.be(tsBefore);
+});
+
+it("insertNext updates parent._ts_children", function () {
+  let parent = Stage.component();
+  let child1 = Stage.component();
+  let child2 = Stage.component();
+
+  parent.append(child1);
+  let tsBefore = parent._ts_children;
+
+  child1.insertNext(child2);
+
+  expect(parent._ts_children).not.be(tsBefore);
+});
+
+it("insertPrev updates parent._ts_children", function () {
+  let parent = Stage.component();
+  let child1 = Stage.component();
+  let child2 = Stage.component();
+
+  parent.append(child1);
+  let tsBefore = parent._ts_children;
+
+  child1.insertPrev(child2);
+
+  expect(parent._ts_children).not.be(tsBefore);
+});
+
+it("insertBefore triggers column layout recalculation", function () {
+  let parent = Stage.component();
+  let child1 = Stage.component().pin("width", 10).pin("height", 20);
+  let child2 = Stage.component().pin("width", 15).pin("height", 30);
+
+  parent.column(0);
+  parent.append(child1);
+
+  // Run initial layout tick
+  parent._tick(0, 0, 0);
+  expect(parent.pin("width")).be(10);
+  expect(parent.pin("height")).be(20);
+
+  // Insert child2 before child1 — parent should grow
+  child2.insertBefore(child1);
+  parent._tick(0, 0, 0);
+
+  expect(parent.pin("width")).be(15);
+  expect(parent.pin("height")).be(50);
+});
+
+it("insertAfter triggers row layout recalculation", function () {
+  let parent = Stage.component();
+  let child1 = Stage.component().pin("width", 10).pin("height", 20);
+  let child2 = Stage.component().pin("width", 30).pin("height", 15);
+
+  parent.row(0);
+  parent.append(child1);
+
+  // Run initial layout tick
+  parent._tick(0, 0, 0);
+  expect(parent.pin("width")).be(10);
+  expect(parent.pin("height")).be(20);
+
+  // Insert child2 after child1 — parent should grow
+  child2.insertAfter(child1);
+  parent._tick(0, 0, 0);
+
+  expect(parent.pin("width")).be(40);
+  expect(parent.pin("height")).be(20);
+});

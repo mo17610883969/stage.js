@@ -495,6 +495,8 @@ export class Component {
     self._parent._flag(self, true);
 
     self._ts_parent = ++iid;
+    parent._ts_children = ++iid;
+    parent.touch();
     self.touch();
   }
 
@@ -523,6 +525,8 @@ export class Component {
     self._parent._flag(self, true);
 
     self._ts_parent = ++iid;
+    parent._ts_children = ++iid;
+    parent.touch();
     self.touch();
   }
 
